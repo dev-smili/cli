@@ -22,7 +22,7 @@ on:
         description: Version you expect to publish, e.g. 1.0.1. Leave blank to only preview (dry run).
         type: string
         required: false
-        default: ''
+        default: ""
 
 concurrency:
   group: release
@@ -32,7 +32,6 @@ permissions:
   contents: read
 
 jobs:
-
   # ─────────────────────────────────────────────────────────────
   # Preview release via semantic-release --dry-run
   # ─────────────────────────────────────────────────────────────

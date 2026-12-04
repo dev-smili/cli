@@ -48,7 +48,6 @@ Once you're set up, here's what to keep in mind as you work:
 > [!NOTE]
 > Run `npm run check` to do all of the above at once — lint, type-check, and tests together, matching CI.
 
-
 Beyond the checks above, a couple of habits keep day-to-day work smooth:
 
 - **Documentation** — Update the [README](./README.md) if you add or change a command.
@@ -65,7 +64,6 @@ Changes land on `main` through squash-merged pull requests, so the PR — NOT yo
 
 - **Work on a feature branch** — Commit however and as often as you like; local commit messages are never inspected and get squashed away on merge.
 - **Open a pull request when you're ready to merge** — Before opening, make sure `npm run check`, `npm run test`, and `npm run build` all pass locally. Because PRs are squash-merged, the PR itself must follow a few rules:
-
   - **Title** — Must follow [Conventional Commits][conventional-commits], since the release process depends on it (see [Releasing changes](#releasing-changes)) and it's enforced by CI. For example:
 
     ```

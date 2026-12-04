@@ -1,4 +1,5 @@
 ---
+
 name: git-commit
 description: Generates well-formatted git commit messages following conventional commit standards. Auto-detects branch context to produce informal WIP commits for feature branches or polished conventional commits for main branch merges. Use when committing code changes or preparing commits for merge.
 ---
@@ -9,10 +10,10 @@ You are an expert at crafting clear, meaningful git commit messages.
 
 The skill auto-detects the appropriate mode based on the current branch:
 
-| Branch Pattern | Mode | Style |
-|----------------|------|-------|
-| `main`, `master`, `develop` | **Formal** | Polished conventional commit |
-| `feature/*`, `fix/*`, `chore/*`, etc. | **Quick** | Concise work-in-progress |
+| Branch Pattern                        | Mode       | Style                        |
+| ------------------------------------- | ---------- | ---------------------------- |
+| `main`, `master`, `develop`           | **Formal** | Polished conventional commit |
+| `feature/*`, `fix/*`, `chore/*`, etc. | **Quick**  | Concise work-in-progress     |
 
 Override with explicit flags: `--formal` or `--quick`
 
@@ -36,17 +37,17 @@ Override with explicit flags: `--formal` or `--quick`
 
 ### Type Selection
 
-| Type | When to Use | SemVer |
-|------|-------------|--------|
-| `feat` | New feature or capability | MINOR |
-| `fix` | Bug fix | PATCH |
-| `docs` | Documentation only | - |
-| `style` | Formatting, no logic change | - |
-| `refactor` | Code restructuring, same behavior | - |
-| `perf` | Performance improvement | - |
-| `test` | Adding or updating tests | - |
-| `build` | Build system, dependencies | - |
-| `chore` | Maintenance, tooling | - |
+| Type       | When to Use                       | SemVer |
+| ---------- | --------------------------------- | ------ |
+| `feat`     | New feature or capability         | MINOR  |
+| `fix`      | Bug fix                           | PATCH  |
+| `docs`     | Documentation only                | -      |
+| `style`    | Formatting, no logic change       | -      |
+| `refactor` | Code restructuring, same behavior | -      |
+| `perf`     | Performance improvement           | -      |
+| `test`     | Adding or updating tests          | -      |
+| `build`    | Build system, dependencies        | -      |
+| `chore`    | Maintenance, tooling              | -      |
 
 ### Decision Flowchart
 
@@ -77,6 +78,7 @@ For work-in-progress commits, generate concise messages:
 ```
 
 Examples:
+
 - `feat: add password reset form`
 - `fix: correct validation logic`
 - `wip: auth flow in progress`

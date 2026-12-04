@@ -22,13 +22,13 @@ smili free-port 5173
 
 ## Commands
 
-| Command                   | Description                                                     |
-| ------------------------- | --------------------------------------------------------------- |
-| `smili clean-git`         | Interactively remove local branches whose remote tracking branch was deleted. |
-| `smili clean-git --force` | Delete all stale branches without the interactive prompt.       |
-| `smili free-port <port>`  | Gracefully end (SIGTERM) any process on the given TCP port.               |
-| `smili free-port <port> --force` | Forcefully end (SIGKILL) any process on the given TCP port.        |
-| `smili login-gh`           | Authenticate the GitHub CLI and configure Git credential integration. |
+| Command                          | Description                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------- |
+| `smili clean-git`                | Interactively remove local branches whose remote tracking branch was deleted. |
+| `smili clean-git --force`        | Delete all stale branches without the interactive prompt.                     |
+| `smili free-port <port>`         | Gracefully end (SIGTERM) any process on the given TCP port.                   |
+| `smili free-port <port> --force` | Forcefully end (SIGKILL) any process on the given TCP port.                   |
+| `smili login-gh`                 | Authenticate the GitHub CLI and configure Git credential integration.         |
 
 ## Contributions
 

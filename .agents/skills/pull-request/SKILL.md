@@ -1,4 +1,5 @@
 ---
+
 name: pull-request
 description: Creates pull requests with well-structured titles and descriptions. Analyzes commit history to generate PR content, suggests reviewers, and provides ready-to-run gh CLI commands. Use when opening a PR or preparing a feature branch for merge.
 ---
@@ -23,6 +24,7 @@ Use conventional commit style for the title:
 ```
 
 Derive from the branch name and commit history:
+
 - `feature/user-auth` → `feat(auth): add user authentication`
 - `fix/login-validation` → `fix(login): correct validation logic`
 - `chore/update-deps` → `chore(deps): update dependencies`
@@ -31,18 +33,22 @@ Derive from the branch name and commit history:
 
 ```markdown
 ## Summary
+
 Brief description of what this PR accomplishes.
 
 ## Changes
+
 - Bullet point list of key changes
 - Derived from commit messages
 - Grouped by logical area
 
 ## Testing
+
 - How the changes were tested
 - Any manual testing steps needed
 
 ## Related Issues
+
 Closes #123
 ```
 
@@ -107,14 +113,14 @@ Closes #42"
 
 Suggest relevant flags based on context:
 
-| Flag | When to Suggest |
-|------|-----------------|
+| Flag                   | When to Suggest                       |
+| ---------------------- | ------------------------------------- |
 | `--reviewer @username` | When user mentions specific reviewers |
-| `--assignee @me` | Default, assign to self |
-| `--label bug` | When PR fixes a bug |
-| `--label enhancement` | When PR adds a feature |
-| `--draft` | When work is not yet complete |
-| `--base develop` | When target branch is not main |
+| `--assignee @me`       | Default, assign to self               |
+| `--label bug`          | When PR fixes a bug                   |
+| `--label enhancement`  | When PR adds a feature                |
+| `--draft`              | When work is not yet complete         |
+| `--base develop`       | When target branch is not main        |
 
 ## Draft PRs
 

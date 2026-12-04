@@ -35,19 +35,20 @@
   "scripts": {
     "smili": "node src/main.ts",
     "build": "tsdown",
-    "check": "npm run lint:fix && npm run typecheck && npm run test",
-    "lint": "biome check .",
-    "lint:fix": "biome check . --write",
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "check:ci": "npm run lint:ci && npm run typecheck && npm run test",
+    "lint": "biome check . --write",
+    "lint:ci": "biome check .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@clack/prompts": "1.8.1",
+    "@clack/prompts": "1.9.0",
     "citty": "0.2.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
+    "@biomejs/biome": "2.6.10",
     "@types/node": "26.6.5",
     "semantic-release": "25.0.9",
     "tsdown": "0.23.1",
