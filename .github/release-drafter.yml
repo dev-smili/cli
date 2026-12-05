@@ -1,0 +1,49 @@
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+change-template: "- $TITLE (#$NUMBER)"
+
+categories:
+  - title: "💥 Breaking Changes"
+    semver-increment: "major"
+    exclusive: true
+    when:
+      conventional:
+        breaking: true
+
+  - title: "🚀 Features"
+    semver-increment: "minor"
+    exclusive: true
+    when:
+      conventional:
+        type: "feat"
+
+  - title: "🐛 Fixes"
+    semver-increment: "patch"
+    exclusive: true
+    when:
+      conventional:
+        type: "fix"
+
+  - title: "🔧 Maintenance"
+    semver-increment: "patch"
+    exclusive: true
+    when:
+      - conventional:
+          scopes:
+            - "deps"
+            - "deps-dev"
+      - conventional:
+          types:
+            - "chore"
+            - "build"
+            - "ci"
+            - "docs"
+            - "refactor"
+            - "perf"
+            - "style"
+            - "test"
+            - "revert"
+
+  # Fallback when no category above matches a PR.
+  - type: "version-resolver"
+    semver-increment: "patch"

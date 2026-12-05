@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    # `edited` so PR title changes are re-validated by the commit-lint job.
     types: [opened, edited, synchronize, reopened]
     branches: [main]
   workflow_dispatch:
@@ -20,7 +19,6 @@ jobs:
   # ─────────────────────────────────────────────────────────────
   commitlint:
     name: Commit Lint
-    # Only PRs carry a title to validate (skips workflow_dispatch runs).
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -34,15 +32,7 @@ jobs:
           types: |
             feat
             fix
-            docs
-            style
-            refactor
-            perf
-            test
-            build
-            ci
             chore
-            revert
           requireScope: false
 
   # ─────────────────────────────────────────────────────────────
@@ -66,7 +56,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: CI Checks
+      - name: Run CI Check
         run: npm run check:ci
 
       - name: Build
@@ -80,8 +70,8 @@ jobs:
   # ─────────────────────────────────────────────────────────────
   ci-gate:
     name: 🚧 CI Passed
-    if: always()
     needs: [commitlint, check]
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verify all checks passed
