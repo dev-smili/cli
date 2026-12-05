@@ -1,11 +1,14 @@
 name: Continuous Integration (CI)
 
 on:
+  push:
+    branches: [main]
   pull_request:
     # `edited` so PR title changes are re-validated by the commit-lint job.
     types: [opened, edited, synchronize, reopened]
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -83,9 +86,11 @@ jobs:
     steps:
       - name: Verify all checks passed
         run: |
-          if [[ "${{ needs.commitlint.result }}" == "failure" ]] || \
-             [[ "${{ needs.check.result }}" == "failure" ]]; then
-            echo "::error::One or more CI jobs failed"
-            exit 1
+          pass_re="^(success|skipped)$"
+          if [[ "${{ needs.commitlint.result }}" =~ $pass_re ]] && \
+             [[ "${{ needs.check.result }}" =~ $pass_re ]]; then
+            echo "All checks passed (or were skipped)"
+            exit 0
           fi
-          echo "All checks passed (or were skipped)"
+          echo "::error::One or more CI jobs failed"
+          exit 1
