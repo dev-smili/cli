@@ -36,7 +36,7 @@ function deleteBranches(branches: string[]): number {
 
 const main = defineCommand({
   meta: {
-    name: 'clean-git',
+    name: 'clean',
     description: 'Remove local branches whose remote tracking branch was deleted',
   },
   args: {

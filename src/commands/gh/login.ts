@@ -12,13 +12,13 @@ export function isGhInstalled(): boolean {
 
 const main = defineCommand({
   meta: {
-    name: 'login-gh',
+    name: 'login',
     description: 'Authenticate the GitHub CLI and configure Git credential integration',
   },
   run() {
     if (!isGhInstalled()) {
       console.error(
-        "GitHub CLI (gh) is not installed; skipping. Install it, then re-run 'smili login-gh'.",
+        "GitHub CLI (gh) is not installed; skipping. Install it, then re-run 'smili gh login'.",
       )
       process.exit(1)
     }

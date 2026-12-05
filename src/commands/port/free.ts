@@ -55,7 +55,7 @@ export function endProcess(pid: string, force: boolean): void {
 
 const main = defineCommand({
   meta: {
-    name: 'free-port',
+    name: 'free',
     description: 'Gracefully end (SIGTERM) any process on the given TCP port',
   },
   args: {

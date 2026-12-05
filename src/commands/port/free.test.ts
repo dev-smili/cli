@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process'
 import { platform } from 'node:os'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import freePort, { endProcess, findListeningPids } from './free-port.ts'
+import portFree, { endProcess, findListeningPids } from './free.ts'
 
 vi.mock('node:child_process', () => ({
   execSync: vi.fn(),
@@ -120,7 +120,7 @@ describe('endProcess', () => {
   })
 })
 
-describe('free-port command', () => {
+describe('port free command', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -135,7 +135,7 @@ describe('free-port command', () => {
       throw new Error('exit')
     })
 
-    expect(() => freePort.run?.({ args: { port: 'abc' } } as never)).toThrow('exit')
+    expect(() => portFree.run?.({ args: { port: 'abc' } } as never)).toThrow('exit')
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Invalid port'))
     expect(exit).toHaveBeenCalledWith(1)
     expect(mockedExecSync).not.toHaveBeenCalled()
@@ -149,7 +149,7 @@ describe('free-port command', () => {
     })
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-    freePort.run?.({ args: { port: '3000', force: false } } as never)
+    portFree.run?.({ args: { port: '3000', force: false } } as never)
 
     expect(error).toHaveBeenCalledWith(
       expect.stringContaining('Failed to end process 1234 on port 3000'),
