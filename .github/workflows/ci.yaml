@@ -78,7 +78,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────
   # Gate: All checks passed
   # ─────────────────────────────────────────────────────────────
-  ci-passed:
+  ci-gate:
     name: 🚧 CI Passed
     if: always()
     needs: [commitlint, check]
