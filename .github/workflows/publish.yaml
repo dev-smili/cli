@@ -2,7 +2,8 @@ name: Publish
 
 # Triggered when a GitHub Release is published via the GitHub UI.
 # Runs CI first, verifies the release tag matches package.json version,
-# and publishes to npm via OIDC trusted publishing with provenance.
+# and stages the package on npm via OIDC trusted publishing with provenance
+# for 2FA approval.
 on:
   release:
     types: [published]
@@ -53,17 +54,17 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Trusted publishing (OIDC) requires npm >= 11.5.1, newer than the version bundled
-      # with the Node runtime above.
+      # Trusted publishing (OIDC) requires npm >= 11.5.1 and staged publishing
+      # requires npm >= 11.15.0, newer than the version bundled with Node above.
       - name: Update npm
         run: npm install -g npm@latest
 
       - name: Verify provenance of dependencies
         run: npm audit signatures
 
-      - name: Publish dry run
-        run: npm publish --dry-run --ignore-scripts
+      - name: Stage publish dry run
+        run: npm stage publish --dry-run --ignore-scripts
 
       # CI already ran lint, tests, and build.
-      - name: Publish to npm
-        run: npm publish --ignore-scripts
+      - name: Stage publish to npm
+        run: npm stage publish --ignore-scripts
