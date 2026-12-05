@@ -1,6 +1,6 @@
 {
   "name": "@dev-smili/cli",
-  "version": "1.1.2",
+  "version": "0.0.0-dev",
   "description": "Everyday developer utilities",
   "keywords": [
     "cli",
@@ -10,22 +10,11 @@
     "developer-experience"
   ],
   "license": "MIT",
-  "author": "Daniel Reichl",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dev-smili/cli.git"
   },
-  "homepage": "https://github.com/dev-smili/cli#readme",
-  "bugs": {
-    "url": "https://github.com/dev-smili/cli/issues"
-  },
   "type": "module",
-  "bin": {
-    "smili": "dist/main.js"
-  },
-  "files": [
-    "dist"
-  ],
   "engines": {
     "node": ">=20"
   },
@@ -33,16 +22,21 @@
     "access": "public",
     "provenance": true
   },
+  "bin": {
+    "smili": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "smili": "node src/main.ts",
     "build": "tsdown",
-    "check": "npm run lint && npm run typecheck && npm run test",
-    "check:ci": "npm run lint:ci && npm run typecheck && npm run test",
-    "lint": "biome check . --write",
-    "lint:ci": "biome check .",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run build"
+    "check": "biome check . --write && tsc --noEmit && npm run test",
+    "check:ci": "biome ci . && tsc --noEmit && npm run test && npm run build",
+    "clean": "rm -rf dist node_modules",
+    "test": "vitest run"
   },
   "dependencies": {
     "@clack/prompts": "1.9.0",
