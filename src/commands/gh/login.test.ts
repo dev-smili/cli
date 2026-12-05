@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import loginGh, { isGhInstalled } from './login-gh.ts'
+import ghLogin, { isGhInstalled } from './login.ts'
 
 vi.mock('node:child_process', () => ({
   execFileSync: vi.fn(),
@@ -31,7 +31,7 @@ describe('isGhInstalled', () => {
   })
 })
 
-describe('login-gh command', () => {
+describe('gh login command', () => {
   beforeEach(() => {
     mockedExecFileSync.mockReset()
     mockedExecFileSync.mockReturnValue('')
@@ -50,13 +50,13 @@ describe('login-gh command', () => {
       throw new Error('exit')
     })
 
-    expect(() => loginGh.run?.({ args: {} } as never)).toThrow('exit')
+    expect(() => ghLogin.run?.({ args: {} } as never)).toThrow('exit')
     expect(error).toHaveBeenCalledWith(expect.stringContaining('is not installed'))
     expect(exit).toHaveBeenCalledWith(1)
   })
 
   it('skips login when already authenticated and sets up git', () => {
-    loginGh.run?.({ args: {} } as never)
+    ghLogin.run?.({ args: {} } as never)
 
     expect(mockedExecFileSync).toHaveBeenNthCalledWith(
       1,
@@ -84,7 +84,7 @@ describe('login-gh command', () => {
     })
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
 
-    loginGh.run?.({ args: {} } as never)
+    ghLogin.run?.({ args: {} } as never)
 
     expect(log).toHaveBeenCalledWith('GitHub CLI: launching interactive login...')
     expect(mockedExecFileSync).toHaveBeenNthCalledWith(

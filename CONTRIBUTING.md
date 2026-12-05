@@ -54,8 +54,8 @@ Beyond the checks above, a couple of habits keep day-to-day work smooth:
 - **Run from source** — Run the CLI from source while you work with `npm run smili -- <command>`:
 
   ```bash
-  npm run smili -- clean-git       # run a subcommand from source (native TS via Node 24)
-  npm run smili -- free-port 5173  # or any other subcommand + args
+  npm run smili -- git clean       # run a subcommand from source (native TS via Node 24)
+  npm run smili -- port free 5173  # or any other subcommand + args
   ```
 
 ## 3. Submitting changes (Pull Requests)
@@ -67,8 +67,8 @@ Changes land on `main` through squash-merged pull requests, so the PR — NOT yo
   - **Title** — Must follow [Conventional Commits][conventional-commits], enforced by CI. For example:
 
     ```
-    feat: add free-port --dry-run flag
-    fix: handle missing upstream in clean-git
+    feat: add port free --dry-run flag
+    fix: handle missing upstream in git clean
     ```
 
   - **Description** — Becomes the commit message on `main`, so treat it as the intended commit body: explain what changed and why. Keep it clean and self-contained — use PR comments, not the description, for discussion, questions, and review back-and-forth.

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { defineCommand, runMain } from 'citty'
-import cleanGit from './commands/clean-git.ts'
-import freePort from './commands/free-port.ts'
-import loginGh from './commands/login-gh.ts'
+import gh from './commands/gh/index.ts'
+import git from './commands/git/index.ts'
+import port from './commands/port/index.ts'
 
 const main = defineCommand({
   meta: {
@@ -10,9 +10,9 @@ const main = defineCommand({
     description: 'Everyday developer utilities',
   },
   subCommands: {
-    'clean-git': cleanGit,
-    'free-port': freePort,
-    'login-gh': loginGh,
+    gh,
+    git,
+    port,
   },
 })
 

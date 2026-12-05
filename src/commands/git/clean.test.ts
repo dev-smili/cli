@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import cleanGit, { getStaleBranches } from './clean-git.ts'
+import gitClean, { getStaleBranches } from './clean.ts'
 
 vi.mock('node:child_process', () => ({
   execSync: vi.fn(),
@@ -49,7 +49,7 @@ describe('getStaleBranches', () => {
   })
 })
 
-describe('clean-git command', () => {
+describe('git clean command', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -67,7 +67,7 @@ describe('clean-git command', () => {
       throw new Error('exit')
     })
 
-    await expect(cleanGit.run?.({ args: { force: false } } as never)).rejects.toThrow(
+    await expect(gitClean.run?.({ args: { force: false } } as never)).rejects.toThrow(
       'exit',
     )
     expect(error).toHaveBeenCalledWith(
