@@ -64,7 +64,7 @@ Changes land on `main` through squash-merged pull requests, so the PR — NOT yo
 
 - **Work on a feature branch** — Commit however and as often as you like; local commit messages are never inspected and get squashed away on merge.
 - **Open a pull request when you're ready to merge** — Before opening, make sure `npm run check`, `npm run test`, and `npm run build` all pass locally. Because PRs are squash-merged, the PR itself must follow a few rules:
-  - **Title** — Must follow [Conventional Commits][conventional-commits], since the release process depends on it (see [Releasing changes](#releasing-changes)) and it's enforced by CI. For example:
+  - **Title** — Must follow [Conventional Commits][conventional-commits], enforced by CI. For example:
 
     ```
     feat: add free-port --dry-run flag
@@ -82,14 +82,18 @@ Changes land on `main` through squash-merged pull requests, so the PR — NOT yo
 
 ## Releasing changes
 
-Merging a PR into `main` does **not** publish a release — it just lands your change. Publishing an actual version release is a separate, manually triggered step owned by the project maintainers, so as a contributor there's nothing extra you need to do here.
+Merging a PR into `main` does **not** publish a release — it just lands your change. Publishing an actual version release is a separate manual step owned by the project maintainers, so as a contributor there's nothing extra you need to do here.
 
-Releases are fully automated with [semantic-release][semantic-release], driven by the Conventional Commit PR titles that land on `main`. `"version"` in [package.json](./package.json) stays pinned to `0.0.0` — semantic-release computes the real version at release time and never commits it back, so there is no `CHANGELOG.md` (release notes live on the GitHub Releases page). When it's time to publish, a maintainer triggers the [`Release`](./.github/workflows/release.yaml) workflow from the **Actions** tab.
+When it's time to publish:
+
+1. Bump `"version"` in [package.json](./package.json) (and [package-lock.json](./package-lock.json)) following [Semantic Versioning][semver] and merge that change into `main`.
+2. Create and publish a new GitHub Release via the **GitHub Releases** UI with the matching tag `v<version>` (for example `v1.2.0`).
+
+Publishing the GitHub Release triggers [`release.yaml`](./.github/workflows/release.yaml), which runs CI, verifies the tag matches `package.json`, and publishes the package to npm with OIDC provenance.
 
 [typescript]: https://www.typescriptlang.org/
 [nodejs]: https://nodejs.org/
 [biome]: https://biomejs.dev/
 [vitest]: https://vitest.dev/
 [conventional-commits]: https://www.conventionalcommits.org/
-[semantic-release]: https://semantic-release.org/
-[oidc]: https://docs.npmjs.com/trusted-publishers
+[semver]: https://semver.org/

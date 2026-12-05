@@ -4,25 +4,26 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
     groups:
-      dependencies:
-        patterns:
-          - "*"
+      dev-dependencies:
+        dependency-type: development
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-    groups:
-      github-actions:
-        patterns:
-          - "*"
+    commit-message:
+      prefix: chore
+      include: scope
 
   - package-ecosystem: devcontainers
     directory: /
     schedule:
       interval: weekly
-    groups:
-      devcontainers:
-        patterns:
-          - "*"
+    commit-message:
+      prefix: chore
+      include: scope
