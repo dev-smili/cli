@@ -37,7 +37,7 @@ The npm package installs the same binary. Run it on demand with `npx`:
 
 ```bash
 npx @dev-smili/cli git clean
-npx @dev-smili/cli port free 5173
+npx @dev-smili/cli port stop 5173
 npx @dev-smili/cli gh login
 ```
 
@@ -46,20 +46,22 @@ Or install it globally to get the `smili` command:
 ```bash
 npm install -g @dev-smili/cli
 smili git clean
-smili port free 5173
+smili port stop 5173
 ```
 
 ## Commands
 
-| Command                          | Description                                                                   |
-| -------------------------------- | ----------------------------------------------------------------------------- |
-| `smili git clean`                | Interactively remove local branches whose remote tracking branch was deleted. |
-| `smili git clean --force`        | Delete all stale branches without the interactive prompt.                     |
-| `smili port free <port>`         | Gracefully end (SIGTERM) any process on the given TCP port.                   |
-| `smili port free <port> --force` | Forcefully end (SIGKILL) any process on the given TCP port.                   |
-| `smili gh login`                 | Authenticate the GitHub CLI and configure Git credential integration.         |
+| Command                     | Description                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `smili git clean`           | Interactively remove local branches whose remote tracking branch was deleted.                     |
+| `smili git clean --force`   | Delete all stale branches without the interactive prompt.                                         |
+| `smili port stop <port>...` | Gracefully stop (SIGTERM) any process listening on the given TCP ports and wait for them to exit. |
+| `smili port kill <port>...` | Forcefully kill (SIGKILL) any process listening on the given TCP ports.                           |
+| `smili gh login`            | Authenticate the GitHub CLI and configure Git credential integration.                             |
 
-`smili` calls the tools it wraps, so `git clean` needs `git`, `gh login` needs the [GitHub CLI](https://cli.github.com/), and `port free` needs `lsof` on macOS and Linux (Windows uses the built-in `netstat` and `taskkill`).
+Ports can be listed separately or as inclusive ranges, for example `smili port stop 3000 5173 8000-8005`. `port stop` waits up to 5 seconds for each process to release its port; change this with `--timeout` (`--timeout 0` skips the wait). On Windows, console programs such as dev servers usually can't be stopped gracefully, so use `port kill` there.
+
+`smili` calls the tools it wraps, so `git clean` needs `git`, `gh login` needs the [GitHub CLI](https://cli.github.com/), and the `port` commands need `lsof` on macOS and Linux (Windows uses the built-in `netstat` and `taskkill`).
 
 ## Contributions
 

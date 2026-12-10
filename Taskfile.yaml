@@ -4,7 +4,7 @@ version: '3'
 
 tasks:
   smili:
-    desc: Run smili from source (e.g. `task smili -- port free 5173`)
+    desc: Run smili from source (e.g. `task smili -- port stop 5173`)
     cmds:
       - go run ./cmd/smili {{.CLI_ARGS}}
 
