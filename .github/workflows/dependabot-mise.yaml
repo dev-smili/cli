@@ -7,7 +7,7 @@
 #
 # The branch is rebuilt from main on every run, so commits pushed to it by hand
 # are overwritten.
-name: Bump mise tools
+name: Dependabot Mise
 
 on:
   schedule:
