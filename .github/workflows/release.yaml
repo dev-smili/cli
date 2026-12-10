@@ -1,7 +1,7 @@
-# Manual release workflow:
-# 1. Runs CI via workflow_call, unless `skip-ci` is ticked on a run from main
-#    (the ruleset on main already requires CI to pass on an up-to-date branch,
-#    so every commit there has passed it).
+# Manual release workflow, from main only. It doesn't run CI: the ruleset on
+# main requires CI to pass on an up-to-date branch before merging, so every
+# commit there has already passed it. Run CI by hand first for a fresh check.
+# 1. Checks that the run is on main.
 # 2. Resolves SemVer & drafts the GitHub Release via release-drafter (unpublished),
 #    builds every target with GoReleaser, attaches the archives to the draft, and
 #    dry-runs the npm packages.
@@ -14,11 +14,6 @@ name: Release
 
 on:
   workflow_dispatch:
-    inputs:
-      skip-ci:
-        description: Skip CI (only honored on main, where every commit already passed it)
-        type: boolean
-        default: false
 
 concurrency:
   group: release
@@ -29,24 +24,10 @@ permissions:
 
 jobs:
   # ─────────────────────────────────────────────────────────────
-  # Run standard CI checks before preparing a release
-  # ─────────────────────────────────────────────────────────────
-  ci:
-    name: CI
-    if: ${{ !inputs.skip-ci || github.ref != 'refs/heads/main' }}
-    uses: ./.github/workflows/ci.yaml
-    permissions:
-      contents: read
-      pull-requests: read
-
-  # ─────────────────────────────────────────────────────────────
   # Resolve SemVer, draft the GitHub Release, and build everything
   # ─────────────────────────────────────────────────────────────
   prepare:
     name: Prepare Release
-    needs: ci
-    # Run when CI passed or was skipped on purpose, but not when it failed.
-    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -55,6 +36,14 @@ jobs:
       version: ${{ steps.drafter.outputs.resolved_version }}
       release_id: ${{ steps.drafter.outputs.id }}
     steps:
+      # Commits reach main only after CI passed, which is why this workflow
+      # doesn't run CI. Other branches have no such guarantee.
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases run from main only (this run is on ${GITHUB_REF_NAME})."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
