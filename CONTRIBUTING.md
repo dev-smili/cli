@@ -50,7 +50,7 @@ Beyond the checks above, a couple of habits keep day-to-day work smooth:
 
   ```bash
   go run ./cmd/smili git clean       # run a subcommand from source
-  go run ./cmd/smili port free 5173  # or any other subcommand + args
+  go run ./cmd/smili port stop 5173  # or any other subcommand + args
   ```
 
 - **Release builds**: `task build:npm` builds every platform's binary and the npm packages into `dist/`, the same way a release does.
@@ -64,7 +64,7 @@ Changes land on `main` through squash-merged pull requests, so the PR — NOT yo
   - **Title** — Must follow [Conventional Commits][conventional-commits], enforced by CI. For example:
 
     ```
-    feat: add port free --dry-run flag
+    feat: add port stop --dry-run flag
     fix: handle missing upstream in git clean
     ```
 

@@ -42,7 +42,7 @@ func TestVersion(t *testing.T) {
 }
 
 func TestUsageShownForArgumentErrors(t *testing.T) {
-	out, err := run(t, "port", "free")
+	out, err := run(t, "port", "stop")
 	if err == nil {
 		t.Fatal("err = nil, want an argument error")
 	}
@@ -52,7 +52,7 @@ func TestUsageShownForArgumentErrors(t *testing.T) {
 }
 
 func TestUsageHiddenForCommandFailures(t *testing.T) {
-	out, err := run(t, "port", "free", "abc")
+	out, err := run(t, "port", "kill", "abc")
 	if err == nil || !strings.Contains(err.Error(), "invalid port") {
 		t.Fatalf("err = %v", err)
 	}
