@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"github.com/dev-smili/cli/internal/commands/docker"
 	"github.com/dev-smili/cli/internal/commands/gh"
 	"github.com/dev-smili/cli/internal/commands/git"
 	"github.com/dev-smili/cli/internal/commands/port"
@@ -24,6 +25,11 @@ func NewRootCommand(version string, r execx.Runner) *cobra.Command {
 		},
 	}
 	root.CompletionOptions.HiddenDefaultCmd = true
-	root.AddCommand(gh.NewCommand(r), git.NewCommand(r), port.NewCommand(r))
+	root.AddCommand(
+		docker.NewCommand(r),
+		gh.NewCommand(r),
+		git.NewCommand(r),
+		port.NewCommand(r),
+	)
 	return root
 }

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>smili: everyday developer utilities</title>
+    <meta
+      name="description"
+      content="smili is a small CLI of everyday developer utilities, shipped as a single binary for Linux, macOS and Windows."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <a class="site-title" href="./">smili</a>
+      <nav class="navbar-links">
+        <a href="https://github.com/dev-smili/cli/releases">Releases</a>
+        <a href="https://github.com/dev-smili/cli">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="page">
+      <aside class="sidebar">
+        <nav aria-label="Main">
+          <a class="sidebar-group" href="#install">Install</a>
+          <ul>
+            <li><a href="#install-script">Install script</a></li>
+            <li><a href="#install-mise">mise</a></li>
+            <li><a href="#install-devcontainer">Dev container feature</a></li>
+            <li><a href="#install-npm">npm</a></li>
+          </ul>
+          <a class="sidebar-group" href="#commands">Commands</a>
+          <!-- sitegen: command links -->
+        </nav>
+      </aside>
+
+      <main class="content">
+        <div class="title">
+          <h1>Everyday developer utilities</h1>
+        </div>
+
+        <p>
+          smili is a small, dependency-light CLI for the chores that come up every
+          day: cleaning up Git branches, freeing ports, tidying Docker and more.
+          It ships as a single binary for Linux, macOS and Windows, on x64 and
+          arm64.
+        </p>
+
+        <h2 id="install">Install</h2>
+        <p>Each method installs the same binary. Pick whichever suits your setup.</p>
+        <aside class="aside" aria-label="Note">
+          <p class="aside-title">Verifying a download</p>
+          <p>
+            Every release includes a <code>checksums.txt</code> and
+            <a
+              href="https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations"
+              >build provenance attestations</a
+            >. Verify an archive with
+            <code>gh attestation verify &lt;archive&gt; --repo dev-smili/cli</code>.
+          </p>
+        </aside>
+
+        <h3 id="install-script">Install script</h3>
+        <p>On macOS and Linux:</p>
+        <div class="frame terminal">
+          <pre><code>curl -fsSL https://dev-smili.github.io/cli/install.sh | sh</code></pre>
+        </div>
+        <p>On Windows, in PowerShell:</p>
+        <div class="frame terminal">
+          <pre><code>irm https://dev-smili.github.io/cli/install.ps1 | iex</code></pre>
+        </div>
+        <p>
+          The script downloads the latest release, verifies it against the
+          release's checksums, and installs <code>smili</code> to
+          <code>~/.local/bin</code>. Run it again at any time to update. On Windows
+          it also adds that folder to your user <code>PATH</code>; on macOS and
+          Linux it tells you how if it isn't there yet.
+        </p>
+        <p>
+          To install a specific version, pass it to the script
+          (<code>sh -s -- 3.0.1</code>, or <code>-Version 3.0.1</code> on Windows).
+          To install somewhere else, set <code>SMILI_INSTALL_DIR</code>. You can
+          read the scripts first: <a href="install.sh">install.sh</a> and
+          <a href="install.ps1">install.ps1</a>.
+        </p>
+
+        <h3 id="install-mise">mise</h3>
+        <p>
+          <a href="https://mise.jdx.dev/">mise</a> installs smili straight from the
+          GitHub releases. Install it globally:
+        </p>
+        <div class="frame terminal">
+          <pre><code>mise use -g github:dev-smili/cli</code></pre>
+        </div>
+        <p>
+          Or pin a version for a project in its <code>mise.toml</code>, then run
+          <code>mise install</code>:
+        </p>
+        <div class="frame file">
+          <span class="frame-title">mise.toml</span>
+          <pre><code>[tools]
+"github:dev-smili/cli" = "3"</code></pre>
+        </div>
+
+        <h3 id="install-devcontainer">Dev container feature</h3>
+        <p>
+          Add the
+          <a
+            href="https://github.com/dev-smili/devcontainer-features/pkgs/container/devcontainer-features%2Fsmili-cli"
+            >smili-cli feature</a
+          >
+          to your <code>devcontainer.json</code>:
+        </p>
+        <div class="frame file">
+          <span class="frame-title">devcontainer.json</span>
+          <pre><code>"features": {
+  "ghcr.io/dev-smili/devcontainer-features/smili-cli:1": {}
+}</code></pre>
+        </div>
+        <p>
+          It installs the latest release by default. Set its <code>version</code>
+          option to pin one, for example <code>{ "version": "3.0.1" }</code>.
+        </p>
+
+        <h3 id="install-npm">npm</h3>
+        <p>If you already use Node, run smili without installing it:</p>
+        <div class="frame terminal">
+          <pre><code>npx @dev-smili/cli port stop 5173</code></pre>
+        </div>
+        <p>Or install it globally to get the <code>smili</code> command:</p>
+        <div class="frame terminal">
+          <pre><code>npm install -g @dev-smili/cli</code></pre>
+        </div>
+
+        <h2 id="commands">Commands</h2>
+        <p>
+          Run <code>smili &lt;command&gt; --help</code> for the same information in
+          your terminal.
+        </p>
+        <aside class="aside" aria-label="Note">
+          <p class="aside-title">Requirements</p>
+          <p>
+            smili calls the tools it wraps, so <code>git clean</code> needs
+            <code>git</code>, <code>gh login</code> needs the
+            <a href="https://cli.github.com/">GitHub CLI</a>, the
+            <code>docker</code> commands need <code>docker</code> (and
+            <code>docker install</code> needs <code>apt-get</code> and
+            <code>sudo</code>), and the <code>port</code> commands need
+            <code>lsof</code> on macOS and Linux (Windows uses the built-in
+            <code>netstat</code> and <code>taskkill</code>).
+          </p>
+        </aside>
+        <!-- sitegen: command reference -->
+
+        <footer>
+          smili is open source under the
+          <a href="https://github.com/dev-smili/cli/blob/main/LICENSE">MIT license</a>.
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      // Add a copy button to every code block.
+      const copyIcon =
+        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>'
+      for (const pre of document.querySelectorAll('pre')) {
+        const button = document.createElement('button')
+        button.className = 'copy'
+        button.type = 'button'
+        button.title = 'Copy to clipboard'
+        button.innerHTML = copyIcon
+        button.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(pre.querySelector('code').textContent)
+          button.textContent = 'Copied!'
+          setTimeout(() => {
+            button.innerHTML = copyIcon
+          }, 1500)
+        })
+        pre.append(button)
+      }
+    </script>
+  </body>
+</html>

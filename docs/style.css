@@ -1,0 +1,401 @@
+/* Styled after the Starlight documentation theme (starlight.astro.build). */
+
+:root {
+  /* Dark theme, from Starlight's defaults */
+  --white: hsl(0, 0%, 100%);
+  --gray-1: hsl(224, 20%, 94%);
+  --gray-2: hsl(224, 6%, 77%);
+  --gray-3: hsl(224, 6%, 56%);
+  --gray-5: hsl(224, 10%, 23%);
+  --gray-6: hsl(224, 14%, 16%);
+  --black: hsl(224, 10%, 10%);
+  --accent: hsl(224, 100%, 60%);
+  --accent-high: hsl(224, 100%, 85%);
+  --accent-low: hsl(224, 54%, 20%);
+  --blue: hsl(234, 100%, 60%);
+  --blue-high: hsl(234, 100%, 87%);
+  --blue-low: hsl(234, 54%, 20%);
+
+  --text: var(--gray-2);
+  --text-accent: var(--accent-high);
+  --bg: var(--black);
+  --bg-nav: var(--gray-6);
+  --bg-inline-code: var(--gray-5);
+  --bg-code: hsl(224, 14%, 13%);
+  --bg-code-header: var(--gray-6);
+  --hairline: var(--gray-6);
+  --hairline-light: var(--gray-5);
+
+  --font:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    "Noto Sans", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --nav-height: 4rem;
+  --sidebar-width: 18.75rem;
+  --content-width: 45rem;
+  --text-h1: 2.625rem;
+  --text-h2: 2.1875rem;
+  --text-h3: 1.8125rem;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --white: hsl(224, 10%, 10%);
+    --gray-1: hsl(224, 14%, 16%);
+    --gray-2: hsl(224, 10%, 23%);
+    --gray-3: hsl(224, 7%, 36%);
+    --gray-5: hsl(224, 6%, 77%);
+    --gray-6: hsl(224, 20%, 94%);
+    --gray-7: hsl(224, 19%, 97%);
+    --black: hsl(0, 0%, 100%);
+    --accent: hsl(234, 90%, 60%);
+    --accent-high: hsl(234, 80%, 30%);
+    --accent-low: hsl(234, 88%, 90%);
+    --blue: hsl(234, 90%, 60%);
+    --blue-high: hsl(234, 80%, 30%);
+    --blue-low: hsl(234, 88%, 90%);
+
+    --text-accent: var(--accent);
+    --bg-nav: var(--gray-7);
+    --bg-inline-code: var(--gray-6);
+    --bg-code: var(--gray-7);
+    --bg-code-header: var(--gray-6);
+    --hairline-light: var(--gray-6);
+
+    color-scheme: light;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--nav-height) + 1.5rem);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+a {
+  color: var(--text-accent);
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Top navigation bar */
+.navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-height);
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--bg-nav);
+}
+
+.site-title {
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.navbar-links a {
+  color: var(--gray-2);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.navbar-links a:where(:hover) {
+  color: var(--white);
+}
+
+/* Sidebar */
+.page {
+  padding-top: var(--nav-height);
+}
+
+.sidebar {
+  position: fixed;
+  top: var(--nav-height);
+  bottom: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  overflow-y: auto;
+  padding: 1rem;
+  border-right: 1px solid var(--hairline);
+}
+
+.sidebar-group {
+  display: block;
+  margin: 1rem 0 0.25rem 0.5rem;
+  color: var(--white);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sidebar-group:where(:hover) {
+  color: var(--text-accent);
+}
+
+.sidebar-group:first-child {
+  margin-top: 0;
+}
+
+.sidebar ul {
+  margin: 0 0 0 0.5rem;
+  padding: 0;
+  border-left: 1px solid var(--hairline-light);
+  list-style: none;
+}
+
+.sidebar li a {
+  display: block;
+  padding: 0.15rem 0.5rem 0.15rem 1rem;
+  border-radius: 0.25rem;
+  color: var(--gray-2);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.sidebar li a:hover {
+  color: var(--white);
+}
+
+/* Content */
+.content {
+  margin-left: var(--sidebar-width);
+  padding: 0 1.5rem 3rem;
+}
+
+/* The title rule spans the whole content area; everything else keeps to the
+   readable width. */
+.content > :not(.title) {
+  max-width: var(--content-width);
+}
+
+.title {
+  margin: 0 -1.5rem 1.5rem;
+  padding: 1.5rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+h1,
+h2,
+h3 {
+  margin: 1.5em 0 0;
+  color: var(--white);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 1rem 0 0;
+  font-size: var(--text-h1);
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+h3 {
+  font-size: var(--text-h3);
+}
+
+p {
+  margin: 1rem 0 0;
+}
+
+:not(pre) > code {
+  padding: 0.125rem 0.25rem;
+  background: var(--bg-inline-code);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* Code blocks: a frame with a terminal bar or a file title, as in Starlight */
+.frame {
+  margin-top: 1rem;
+  border: 1px solid var(--hairline-light);
+  background: var(--bg-code);
+}
+
+.frame::before,
+.frame-title {
+  display: block;
+  border-bottom: 1px solid var(--hairline-light);
+  background: var(--bg-code-header);
+}
+
+.frame.terminal::before {
+  content: "";
+  height: 1.75rem;
+  /* Three dots, like a terminal window */
+  background-image:
+    radial-gradient(circle, var(--gray-5) 4px, transparent 4.5px),
+    radial-gradient(circle, var(--gray-5) 4px, transparent 4.5px),
+    radial-gradient(circle, var(--gray-5) 4px, transparent 4.5px);
+  background-position:
+    0.75rem center,
+    1.5rem center,
+    2.25rem center;
+  background-repeat: no-repeat;
+  background-size: 0.75rem 0.75rem;
+  background-color: var(--bg-code-header);
+}
+
+.frame-title {
+  width: fit-content;
+  margin-bottom: -1px;
+  padding: 0.25rem 1rem;
+  border-right: 1px solid var(--hairline-light);
+  border-bottom-color: var(--bg-code);
+  background: var(--bg-code);
+  color: var(--white);
+  font-size: 0.8125rem;
+}
+
+.frame.file {
+  background:
+    linear-gradient(var(--bg-code-header) 0 0) top / 100% 1.85rem no-repeat,
+    var(--bg-code);
+}
+
+pre {
+  position: relative;
+  margin: 0;
+  padding: 0.85rem 3.5rem 0.85rem 1rem;
+  overflow-x: auto;
+  color: var(--white);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.content > pre,
+.command pre {
+  margin-top: 1rem;
+  border: 1px solid var(--hairline-light);
+  background: var(--bg-code);
+}
+
+.copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--hairline-light);
+  border-radius: 0.2rem;
+  background: var(--bg-code);
+  color: var(--gray-2);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.copy:hover {
+  opacity: 1;
+}
+
+/* Note callouts, like Starlight's asides */
+.aside {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-left: 0.25rem solid var(--blue);
+  background: var(--blue-low);
+  color: var(--white);
+}
+
+.aside-title {
+  margin: 0;
+  color: var(--blue-high);
+  font-weight: 600;
+}
+
+.aside-title + p {
+  margin-top: 0.5rem;
+}
+
+/* Command reference */
+.content h3 code {
+  padding: 0;
+  background: none;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.flags {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.flags th,
+.flags td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--hairline-light);
+  text-align: left;
+  vertical-align: top;
+}
+
+.flags th {
+  color: var(--white);
+}
+
+.flags td:first-child {
+  white-space: nowrap;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--gray-3);
+  font-size: 0.875rem;
+}
+
+/* Small screens: no sidebar, smaller headings */
+@media (max-width: 50rem) {
+  :root {
+    --text-h1: 2.1875rem;
+    --text-h2: 1.8125rem;
+    --text-h3: 1.5rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .content {
+    margin-left: 0;
+  }
+}

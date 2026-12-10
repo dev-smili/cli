@@ -6,6 +6,8 @@
 # 3. Waits for `production` Environment approval, attests the archives, publishes
 #    the npm packages via OIDC, and only then marks the GitHub Release as
 #    published (immutable).
+# 4. Deploys the website, with its install scripts, to GitHub Pages via
+#    pages.yaml.
 name: Release
 
 on:
@@ -167,3 +169,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
         run: gh api -X PATCH "repos/${GH_REPO}/releases/${RELEASE_ID}" -F draft=false
+
+  # ─────────────────────────────────────────────────────────────
+  # Deploy the website and install scripts for the new release
+  # ─────────────────────────────────────────────────────────────
+  pages:
+    name: Deploy Website
+    needs: publish
+    uses: ./.github/workflows/pages.yaml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
