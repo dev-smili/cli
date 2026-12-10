@@ -1,5 +1,7 @@
-# Manual release workflow:
-# 1. Runs CI via workflow_call.
+# Manual release workflow, from main only. It doesn't run CI: the ruleset on
+# main requires CI to pass on an up-to-date branch before merging, so every
+# commit there has already passed it. Run CI by hand first for a fresh check.
+# 1. Checks that the run is on main.
 # 2. Resolves SemVer & drafts the GitHub Release via release-drafter (unpublished),
 #    builds every target with GoReleaser, attaches the archives to the draft, and
 #    dry-runs the npm packages.
@@ -22,21 +24,10 @@ permissions:
 
 jobs:
   # ─────────────────────────────────────────────────────────────
-  # Run standard CI checks before preparing a release
-  # ─────────────────────────────────────────────────────────────
-  ci:
-    name: CI
-    uses: ./.github/workflows/ci.yaml
-    permissions:
-      contents: read
-      pull-requests: read
-
-  # ─────────────────────────────────────────────────────────────
   # Resolve SemVer, draft the GitHub Release, and build everything
   # ─────────────────────────────────────────────────────────────
   prepare:
     name: Prepare Release
-    needs: ci
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -45,6 +36,14 @@ jobs:
       version: ${{ steps.drafter.outputs.resolved_version }}
       release_id: ${{ steps.drafter.outputs.id }}
     steps:
+      # Commits reach main only after CI passed, which is why this workflow
+      # doesn't run CI. Other branches have no such guarantee.
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases run from main only (this run is on ${GITHUB_REF_NAME})."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -123,6 +122,17 @@ jobs:
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
     steps:
+      # Publishing the draft creates its tag, and only the app may create
+      # release tags (see the "Restrict new release tags" ruleset). Created
+      # first, so a broken app setup fails before anything is published.
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+
       # Only for mise.toml/mise.lock; everything published comes from the artifact.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -165,7 +175,7 @@ jobs:
 
       - name: Publish GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
         run: gh api -X PATCH "repos/${GH_REPO}/releases/${RELEASE_ID}" -F draft=false
