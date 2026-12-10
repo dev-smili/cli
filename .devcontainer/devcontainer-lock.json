@@ -1,9 +1,9 @@
 {
   "features": {
-    "ghcr.io/devcontainers-extra/features/mise:1.0.0": {
+    "ghcr.io/dev-smili/devcontainer-features/mise:1.0.0": {
       "version": "1.0.0",
-      "resolved": "ghcr.io/devcontainers-extra/features/mise@sha256:5c389ab1e3c8e44e5e0ff119f6868d54dbb781bc860bd8587dc66209cb8c4a8c",
-      "integrity": "sha256:5c389ab1e3c8e44e5e0ff119f6868d54dbb781bc860bd8587dc66209cb8c4a8c"
+      "resolved": "ghcr.io/dev-smili/devcontainer-features/mise@sha256:12e283bc251e3d9383af1774725660e87ca481da172239cc33c782712ea13f85",
+      "integrity": "sha256:12e283bc251e3d9383af1774725660e87ca481da172239cc33c782712ea13f85"
     }
   }
 }

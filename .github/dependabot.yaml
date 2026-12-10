@@ -10,7 +10,7 @@ updates:
       include: scope
     groups:
       go-dependencies:
-        patterns: ["*"]
+        patterns: ['*']
 
   - package-ecosystem: github-actions
     directory: /

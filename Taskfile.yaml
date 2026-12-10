@@ -1,6 +1,6 @@
 # Task https://taskfile.dev/
 # Run `task --list` to see what's available.
-version: "3"
+version: '3'
 
 tasks:
   smili:
