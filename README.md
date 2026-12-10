@@ -28,7 +28,7 @@ To pin it for a project instead, add it to the project's `mise.toml` and run `mi
 
 ```toml
 [tools]
-"github:dev-smili/cli" = "3.0.0"
+"github:dev-smili/cli" = "3"
 ```
 
 ### npm
