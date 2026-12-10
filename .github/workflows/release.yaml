@@ -1,5 +1,7 @@
 # Manual release workflow:
-# 1. Runs CI via workflow_call.
+# 1. Runs CI via workflow_call, unless `skip-ci` is ticked on a run from main
+#    (the ruleset on main already requires CI to pass on an up-to-date branch,
+#    so every commit there has passed it).
 # 2. Resolves SemVer & drafts the GitHub Release via release-drafter (unpublished),
 #    builds every target with GoReleaser, attaches the archives to the draft, and
 #    dry-runs the npm packages.
@@ -12,6 +14,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      skip-ci:
+        description: Skip CI (only honored on main, where every commit already passed it)
+        type: boolean
+        default: false
 
 concurrency:
   group: release
@@ -26,6 +33,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────
   ci:
     name: CI
+    if: ${{ !inputs.skip-ci || github.ref != 'refs/heads/main' }}
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
@@ -37,6 +45,8 @@ jobs:
   prepare:
     name: Prepare Release
     needs: ci
+    # Run when CI passed or was skipped on purpose, but not when it failed.
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
