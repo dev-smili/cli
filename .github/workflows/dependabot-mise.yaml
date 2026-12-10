@@ -1,7 +1,8 @@
 # Keeps the tools in mise.toml current (Dependabot can't update mise):
 #   • bumps every tool to its newest release (Node to its newest LTS release),
 #     respecting `minimum_release_age` from mise.toml, and refreshes mise.lock
-#   • opens or updates a single PR from the `chore/dependabot-mise` branch
+#   • opens or updates a single PR from the `chore/dependabot-mise` branch,
+#     labelled `dependencies` and `mise` like Dependabot's own PRs
 #   • dispatches CI on that branch, because PRs opened with GITHUB_TOKEN don't
 #     trigger workflows (workflow_dispatch is the exception)
 #
@@ -73,12 +74,18 @@ jobs:
           git commit -m "chore(deps): bump mise tools" -m "${changes}"
           git push --force origin "${BRANCH}"
 
+          # Dependabot creates its labels on demand; gh needs them to exist first.
+          gh label create mise --force --color 0e8a16 \
+            --description "Pull requests that update mise tools"
+
           pr="$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')"
           if [ -n "${pr}" ]; then
-            gh pr edit "${pr}" --body "${body}"
+            gh pr edit "${pr}" --body "${body}" \
+              --add-label dependencies --add-label mise
           else
             gh pr create --base main --head "${BRANCH}" \
-              --title "chore(deps): bump mise tools" --body "${body}"
+              --title "chore(deps): bump mise tools" --body "${body}" \
+              --label dependencies --label mise
           fi
 
           gh workflow run ci.yaml --ref "${BRANCH}"
