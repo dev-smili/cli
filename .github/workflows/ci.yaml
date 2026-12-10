@@ -123,8 +123,8 @@ jobs:
           npm install --no-audit --no-fund \
             "${packs}"/dev-smili-cli-linux-x64-0.0.0-dev.tgz \
             "${packs}"/dev-smili-cli-0.0.0-dev.tgz
-          npx smili --version
-          npx smili --help
+          npx --no-install smili --version
+          npx --no-install smili --help
 
       - name: Collect snapshot archives for the install script tests
         run: |
