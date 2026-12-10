@@ -49,6 +49,53 @@ url = "https://github.com/biomejs/biome/releases/download/%40biomejs/biome%402.6
 url_api = "https://api.github.com/repos/biomejs/biome/releases/assets/826454439"
 provenance = "github-attestations"
 
+[[tools."github:dev-smili/cli"]]
+version = "3.0.0"
+backend = "github:dev-smili/cli"
+specifiers = ["3.0.0"]
+
+[tools."github:dev-smili/cli"."platforms.linux-arm64"]
+checksum = "sha256:5227be97beda01b820d231d0532b63c5b371af87a59ea714670d63e730c3e6d6"
+url = "https://github.com/dev-smili/cli/releases/download/v3.0.0/smili_3.0.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/dev-smili/cli/releases/assets/859211950"
+provenance = "github-attestations"
+
+[tools."github:dev-smili/cli"."platforms.linux-arm64-musl"]
+checksum = "sha256:5227be97beda01b820d231d0532b63c5b371af87a59ea714670d63e730c3e6d6"
+url = "https://github.com/dev-smili/cli/releases/download/v3.0.0/smili_3.0.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/dev-smili/cli/releases/assets/859211950"
+provenance = "github-attestations"
+
+[tools."github:dev-smili/cli"."platforms.linux-x64"]
+checksum = "sha256:a634c326a40693d5faed5f80ca6586001ab913e676e93b3b6621155aec35de18"
+url = "https://github.com/dev-smili/cli/releases/download/v3.0.0/smili_3.0.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/dev-smili/cli/releases/assets/859211941"
+provenance = "github-attestations"
+
+[tools."github:dev-smili/cli"."platforms.linux-x64-musl"]
+checksum = "sha256:a634c326a40693d5faed5f80ca6586001ab913e676e93b3b6621155aec35de18"
+url = "https://github.com/dev-smili/cli/releases/download/v3.0.0/smili_3.0.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/dev-smili/cli/releases/assets/859211941"
+provenance = "github-attestations"
+
+[tools."github:dev-smili/cli"."platforms.macos-arm64"]
+checksum = "sha256:daf5aed4c9d8038157cfa64cfc16ed5c3e196fb1063dfc1368169a1e2f79bf85"
+url = "https://github.com/dev-smili/cli/releases/download/v3.0.0/smili_3.0.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/dev-smili/cli/releases/assets/859211944"
+provenance = "github-attestations"
+
+[tools."github:dev-smili/cli"."platforms.macos-x64"]
+checksum = "sha256:4c627756c0b03a15b8bb57723576ca494222229fd756bb31f8bbb15702071c27"
+url = "https://github.com/dev-smili/cli/releases/download/v3.0.0/smili_3.0.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/dev-smili/cli/releases/assets/859211945"
+provenance = "github-attestations"
+
+[tools."github:dev-smili/cli"."platforms.windows-x64"]
+checksum = "sha256:5b7565ec56ad92ba046d6f855e70bc763b1eca425627e7a2ba3ee198a99543fa"
+url = "https://github.com/dev-smili/cli/releases/download/v3.0.0/smili_3.0.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/dev-smili/cli/releases/assets/859211960"
+provenance = "github-attestations"
+
 [[tools.go]]
 version = "1.27.5"
 backend = "core:go"
