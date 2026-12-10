@@ -12,7 +12,7 @@ A small, dependency-light CLI of everyday developer utilities, shipped as a sing
 curl -fsSL https://dev-smili.github.io/cli/install.sh | sh
 ```
 
-See the [documentation](https://dev-smili.github.io/cli/) for the other ways to install (Windows, mise, dev containers and npm) and the full command reference.
+See the [documentation](https://dev-smili.github.io/cli/) for other ways to install (Windows, mise, dev containers and npm) and the full command reference.
 
 ## Contributing
 
