@@ -84,7 +84,7 @@ Merging a PR into `main` does **not** publish a release — it just lands your c
 Releases are cut by running the [`Release`](./.github/workflows/release.yaml) workflow from the Actions tab. It:
 
 1. Runs CI.
-2. Resolves the next version from the merged PR titles with [release-drafter](./.github/release-drafter.yml) and drafts a GitHub Release.
+2. Resolves the next version from the merged PR titles with [release-drafter](./.github/release-drafter.yaml) and drafts a GitHub Release.
 3. Builds every platform's binary with [GoReleaser](./.goreleaser.yaml), attaches the archives and `checksums.txt` to the draft, and builds the npm packages: `@dev-smili/cli` plus one `@dev-smili/cli-<os>-<arch>` package per binary, which npm installs as an optional dependency only on matching machines.
 4. Waits for approval of the `production` environment, then attests the archives, publishes the npm packages with OIDC provenance, and publishes the GitHub Release.
 

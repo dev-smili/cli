@@ -1,4 +1,4 @@
-# mise.toml isn't supported by Dependabot; .github/workflows/mise-bump.yaml covers it.
+# mise.toml isn't supported by Dependabot; .github/workflows/dependabot-mise.yaml covers it.
 version: 2
 updates:
   - package-ecosystem: gomod
