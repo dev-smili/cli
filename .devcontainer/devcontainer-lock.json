@@ -1,9 +1,9 @@
 {
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1.1.3": {
-      "version": "1.1.3",
-      "resolved": "ghcr.io/devcontainers/features/github-cli@sha256:bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2",
-      "integrity": "sha256:bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2"
+    "ghcr.io/dev-smili/devcontainer-features/mise:1.0.0": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/dev-smili/devcontainer-features/mise@sha256:12e283bc251e3d9383af1774725660e87ca481da172239cc33c782712ea13f85",
+      "integrity": "sha256:12e283bc251e3d9383af1774725660e87ca481da172239cc33c782712ea13f85"
     }
   }
 }

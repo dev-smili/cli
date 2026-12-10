@@ -1,0 +1,32 @@
+{
+  "name": "@dev-smili/cli",
+  "version": "0.0.0-dev",
+  "description": "Everyday developer utilities",
+  "keywords": [
+    "cli",
+    "devtools",
+    "git",
+    "port",
+    "developer-experience"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dev-smili/cli.git"
+  },
+  "bin": {
+    "smili": "smili.js"
+  },
+  "files": [
+    "smili.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

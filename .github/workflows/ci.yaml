@@ -36,10 +36,10 @@ jobs:
           requireScope: false
 
   # ─────────────────────────────────────────────────────────────
-  # Run standard checks to ensure code quality
+  # Format and lint checks, then tests (Go + npm launcher)
   # ─────────────────────────────────────────────────────────────
   check:
-    name: Lint, Type Check, Test, Build
+    name: Lint & Test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -47,40 +47,99 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version: 24
-          cache: npm
+          install_args: go node biome golangci-lint task
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Run CI checks
+        run: task ci
 
-      - name: Run CI Check
-        run: npm run check:ci
+      - name: Run tests
+        run: task test
 
-      - name: Build
-        run: npm run build
+  # ─────────────────────────────────────────────────────────────
+  # Run the Go tests on macOS and Windows too
+  # ─────────────────────────────────────────────────────────────
+  test-os:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Smoke test built binary
-        run: node dist/main.js --help
+      - name: Setup tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: go
+
+      - name: Test
+        run: go test ./...
+
+  # ─────────────────────────────────────────────────────────────
+  # Build every release target and smoke test the npm packages
+  # ─────────────────────────────────────────────────────────────
+  package:
+    name: Build & Smoke Test Packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: go node goreleaser task
+
+      - name: Build all targets and npm packages (snapshot)
+        run: task build:npm
+
+      - name: Install packages and run smili
+        run: |
+          packs="${RUNNER_TEMP}/packs"
+          project="${RUNNER_TEMP}/project"
+          mkdir -p "${packs}" "${project}"
+          for dir in dist/npm/*/; do
+            npm pack "${dir}" --pack-destination "${packs}" --silent
+          done
+          cd "${project}"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund \
+            "${packs}"/dev-smili-cli-linux-x64-0.0.0-dev.tgz \
+            "${packs}"/dev-smili-cli-0.0.0-dev.tgz
+          npx smili --version
+          npx smili --help
 
   # ─────────────────────────────────────────────────────────────
   # Gate: All checks passed
   # ─────────────────────────────────────────────────────────────
   ci-gate:
     name: 🚧 CI Passed
-    needs: [commitlint, check]
+    needs: [commitlint, check, test-os, package]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verify all checks passed
         run: |
           pass_re="^(success|skipped)$"
-          if [[ "${{ needs.commitlint.result }}" =~ $pass_re ]] && \
-             [[ "${{ needs.check.result }}" =~ $pass_re ]]; then
-            echo "All checks passed (or were skipped)"
-            exit 0
-          fi
-          echo "::error::One or more CI jobs failed"
-          exit 1
+          for result in \
+            "${{ needs.commitlint.result }}" \
+            "${{ needs.check.result }}" \
+            "${{ needs.test-os.result }}" \
+            "${{ needs.package.result }}"; do
+            if ! [[ "${result}" =~ $pass_re ]]; then
+              echo "::error::One or more CI jobs failed"
+              exit 1
+            fi
+          done
+          echo "All checks passed (or were skipped)"
