@@ -16,54 +16,51 @@ The use of AI tools (ChatGPT, Claude, Copilot, etc.) is encouraged. That said, e
 
 ## 1. Setup
 
-`smili` is written in [TypeScript][typescript] and runs on [Node.js][nodejs] with native TS execution. There are two ways to get set up.
+`smili` is written in [Go][go] and released as a standalone binary; the npm packages that ship it live in [`npm/`](./npm). Every tool used to build, test, and release it (Go, Node, [GoReleaser][goreleaser], [golangci-lint][golangci-lint], [Biome][biome], [Task][task], and the GitHub CLI) is pinned in [`mise.toml`](./mise.toml) and installed by [mise][mise]. There are two ways to get set up.
 
 ### Option A: Devcontainer (recommended)
 
-The repo ships a devcontainer with Node, TypeScript, and [Biome][biome] preconfigured. Open the folder in VS Code and choose **Reopen in Container**. Dependencies are installed for you automatically.
+The repo ships a devcontainer with mise preconfigured. Open the folder in VS Code and choose **Reopen in Container**; the tools are installed for you when the container starts.
 
 ### Option B: Manual setup
 
-Install [Node.js][nodejs], then install the dependencies:
+[Install mise][mise-install], then install the tools from the repo root:
 
 ```bash
-npm install
+mise install
 ```
-
-<br>
-
-> [!NOTE]
-> Local development requires **Node 24+**, because the CLI is run straight from its TypeScript source via Node's native type stripping. The **published** package is compiled to JavaScript and supports **Node 20+** (see `engines` in [package.json](./package.json)).
 
 ## 2. Making changes
 
 Once you're set up, here's what to keep in mind as you work:
 
-- **Code style** — Code is formatted and linted by [Biome][biome]. Run `npm run lint` to lint or `npm run lint:fix` to auto-fix and format.
-- **Type checking** — Types are checked by the [TypeScript][typescript] compiler. Run `npm run typecheck` to type-check without emitting output.
-- **Tests** — Add or update tests for your changes and keep them passing. Tests live alongside the code in `*.test.ts` files and run with [Vitest][vitest] via `npm run test`.
+- **Code style**: Go code is formatted (gofumpt) and linted by [golangci-lint][golangci-lint], configured in [`.golangci.yaml`](./.golangci.yaml); everything else is formatted and linted by [Biome][biome].
+- **Tests**: Add or update tests for your changes and keep them passing. Go tests live alongside the code in `*_test.go` files; the npm launcher's tests are in [`npm/smili.test.mjs`](./npm/smili.test.mjs). Run them all with `task test`.
+- **Commands**: Each command group lives in its own package under [`internal/commands/`](./internal/commands) and runs external programs through `execx.Runner`, so tests can use the fake in `execx/execxtest` instead of spawning real processes.
 
 <br>
 
 > [!NOTE]
-> Run `npm run check` to do all of the above at once — lint, type-check, and tests together, matching CI.
+> Run `task check` to format and lint (fixing what it can) and `task test` to run the tests. `task ci` runs CI's format and lint checks without changing any files, including linting for macOS and Windows. Run `task --list` to see every task.
 
 Beyond the checks above, a couple of habits keep day-to-day work smooth:
 
-- **Documentation** — Update the [README](./README.md) if you add or change a command.
-- **Run from source** — Run the CLI from source while you work with `npm run smili -- <command>`:
+- **Documentation**: Update the [README](./README.md) if you add or change a command.
+- **Run from source**: Run the CLI from source while you work with `go run ./cmd/smili <command>` (or `task smili -- <command>`):
 
   ```bash
-  npm run smili -- git clean       # run a subcommand from source (native TS via Node 24)
-  npm run smili -- port free 5173  # or any other subcommand + args
+  go run ./cmd/smili git clean       # run a subcommand from source
+  go run ./cmd/smili port free 5173  # or any other subcommand + args
   ```
+
+- **Release builds**: `task build:npm` builds every platform's binary and the npm packages into `dist/`, the same way a release does.
 
 ## 3. Submitting changes (Pull Requests)
 
 Changes land on `main` through squash-merged pull requests, so the PR — NOT your branch history — is what matters. The typical flow:
 
 - **Work on a feature branch** — Commit however and as often as you like; local commit messages are never inspected and get squashed away on merge.
-- **Open a pull request when you're ready to merge** — Before opening, make sure `npm run check`, `npm run test`, and `npm run build` all pass locally. Because PRs are squash-merged, the PR itself must follow a few rules:
+- **Open a pull request when you're ready to merge** — Before opening, make sure `task check` and `task test` pass locally. Because PRs are squash-merged, the PR itself must follow a few rules:
   - **Title** — Must follow [Conventional Commits][conventional-commits], enforced by CI. For example:
 
     ```
@@ -84,16 +81,18 @@ Changes land on `main` through squash-merged pull requests, so the PR — NOT yo
 
 Merging a PR into `main` does **not** publish a release — it just lands your change. Publishing an actual version release is a separate manual step owned by the project maintainers, so as a contributor there's nothing extra you need to do here.
 
-When it's time to publish:
+Releases are cut by running the [`Release`](./.github/workflows/release.yaml) workflow from the Actions tab. It:
 
-1. Bump `"version"` in [package.json](./package.json) (and [package-lock.json](./package-lock.json)) following [Semantic Versioning][semver] and merge that change into `main`.
-2. Create and publish a new GitHub Release via the **GitHub Releases** UI with the matching tag `v<version>` (for example `v1.2.0`).
+1. Runs CI.
+2. Resolves the next version from the merged PR titles with [release-drafter](./.github/release-drafter.yml) and drafts a GitHub Release.
+3. Builds every platform's binary with [GoReleaser](./.goreleaser.yaml), attaches the archives and `checksums.txt` to the draft, and builds the npm packages: `@dev-smili/cli` plus one `@dev-smili/cli-<os>-<arch>` package per binary, which npm installs as an optional dependency only on matching machines.
+4. Waits for approval of the `production` environment, then attests the archives, publishes the npm packages with OIDC provenance, and publishes the GitHub Release.
 
-Publishing the GitHub Release triggers [`release.yaml`](./.github/workflows/release.yaml), which runs CI, verifies the tag matches `package.json`, and publishes the package to npm with OIDC provenance.
-
-[typescript]: https://www.typescriptlang.org/
-[nodejs]: https://nodejs.org/
+[go]: https://go.dev/
+[goreleaser]: https://goreleaser.com/
+[golangci-lint]: https://golangci-lint.run/
+[mise]: https://mise.jdx.dev/
+[mise-install]: https://mise.jdx.dev/getting-started.html
+[task]: https://taskfile.dev/
 [biome]: https://biomejs.dev/
-[vitest]: https://vitest.dev/
 [conventional-commits]: https://www.conventionalcommits.org/
-[semver]: https://semver.org/

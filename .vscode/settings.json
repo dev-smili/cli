@@ -12,6 +12,11 @@
   "editor.formatOnSave": true,
   "editor.rulers": [88],
   "editor.tabSize": 2,
+  "[go]": {
+    "editor.defaultFormatter": "golang.go",
+    "editor.insertSpaces": false,
+    "editor.tabSize": 2
+  },
   // JSON Schemas
   "json.schemaDownload.trustedDomains": {
     "https://biomejs.dev": true

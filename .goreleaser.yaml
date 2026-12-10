@@ -1,0 +1,46 @@
+# GoReleaser builds the smili binaries and archives: https://goreleaser.com/customization/
+#
+# GoReleaser only builds here. The GitHub Release is drafted by release-drafter and
+# the archives are attached by .github/workflows/release.yaml; the npm packages are
+# generated from the same binaries by npm/build.mjs.
+version: 2
+
+project_name: smili
+
+builds:
+  - main: ./cmd/smili
+    binary: smili
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    # Keep in step with PLATFORMS in npm/smili.js.
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  disable: true
+
+release:
+  disable: true

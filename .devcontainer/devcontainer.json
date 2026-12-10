@@ -1,17 +1,25 @@
 // https://aka.ms/devcontainer.json
 {
   "name": "${localWorkspaceFolderBasename}",
-  // Node + TypeScript: https://github.com/devcontainers/images/tree/main/src/typescript-node
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  // Debian base: every tool comes from mise (see mise.toml).
+  "image": "mcr.microsoft.com/devcontainers/base:debian@sha256:41ff7ce12ec45f2704f27a6e091831186ad922ec8112e6339425bfefdf5a70f9",
+  "containerEnv": {
+    "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}"
+  },
+  "remoteEnv": {
+    "PATH": "/home/vscode/.local/share/mise/shims:${containerEnv:PATH}"
+  },
+  // Features to add to the dev container (https://containers.dev/features)
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1.1.3": {}
+    "ghcr.io/devcontainers-extra/features/mise:1.0.0": {}
   },
   // Lifecycle Scripts: https://containers.dev/implementors/json_reference/#lifecycle-scripts
-  "postCreateCommand": "npm install",
+  "postStartCommand": "mise install --yes",
+  "waitFor": "postStartCommand",
   // IDE Customizations
   "customizations": {
     "vscode": {
-      "extensions": ["biomejs.biome"]
+      "extensions": ["biomejs.biome", "golang.go", "task.vscode-task"]
     }
   }
 }

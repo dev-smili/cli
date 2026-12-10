@@ -1,5 +1,10 @@
 {
-  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "assist": {
     "actions": {
       "source": {
@@ -40,8 +45,5 @@
       "trailingCommas": "all",
       "semicolons": "asNeeded"
     }
-  },
-  "files": {
-    "includes": ["**", "!**/dist", "!**/node_modules", "!**/package-lock.json"]
   }
 }
