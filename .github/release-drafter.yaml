@@ -26,7 +26,9 @@ categories:
     exclusive: true
     when:
       conventional:
-        type: 'fix'
+        types:
+          - 'fix'
+          - 'revert'
 
   - title: '🔧 Maintenance'
     semver-increment: 'patch'
@@ -46,7 +48,6 @@ categories:
             - 'perf'
             - 'style'
             - 'test'
-            - 'revert'
 
   # Fallback when no category above matches a PR.
   - type: 'version-resolver'
