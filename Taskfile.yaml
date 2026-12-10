@@ -25,6 +25,16 @@ tasks:
       - go test ./...
       - node --test npm/*.test.mjs
 
+  docs:
+    desc: Build the website from docs/ into dist/site (open dist/site/index.html to preview)
+    cmds:
+      - go run ./tools/sitegen
+
+  docs:serve:
+    desc: Preview the website at http://localhost:8080, rebuilt on each page load
+    cmds:
+      - go run ./tools/sitegen --serve localhost:8080
+
   check:
     desc: Format and lint, fixing what it can (run `task test` separately)
     cmds:

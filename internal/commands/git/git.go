@@ -15,11 +15,19 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const (
+	gitUsage = "git"
+	gitShort = "Git utilities"
+
+	cleanUsage = "clean"
+	cleanShort = "Remove local branches whose remote tracking branch was deleted"
+)
+
 // NewCommand returns the `git` command group.
 func NewCommand(r execx.Runner) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "git",
-		Short: "Git utilities",
+		Use:   gitUsage,
+		Short: gitShort,
 	}
 	cmd.AddCommand(newCleanCommand(r, promptBranches))
 	return cmd
@@ -32,8 +40,8 @@ type selectFunc func(branches []string) ([]string, error)
 func newCleanCommand(r execx.Runner, choose selectFunc) *cobra.Command {
 	var force bool
 	cmd := &cobra.Command{
-		Use:   "clean",
-		Short: "Remove local branches whose remote tracking branch was deleted",
+		Use:   cleanUsage,
+		Short: cleanShort,
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			c := cleaner{

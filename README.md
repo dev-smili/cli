@@ -1,68 +1,26 @@
 # smili
 
-A small, dependency-light CLI of everyday developer utilities, shipped as a single binary.
+A small, dependency-light CLI of everyday developer utilities, shipped as a single binary for Linux, macOS and Windows.
 
-## Install
-
-### Standalone binary (no Node required)
-
-Download the archive for your platform from the [latest release](https://github.com/dev-smili/cli/releases/latest), extract it, and put `smili` (or `smili.exe`) on your `PATH`. Builds are available for Linux, macOS, and Windows on x64 and arm64. For example, on Linux x64:
-
-```bash
-VERSION=3.0.0 # the release you want
-curl -fsSL "https://github.com/dev-smili/cli/releases/download/v${VERSION}/smili_${VERSION}_linux_amd64.tar.gz" | tar -xz smili
-sudo mv smili /usr/local/bin/
-```
-
-Each release includes a `checksums.txt` and [build provenance attestations](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations), which you can check with `gh attestation verify <archive> --repo dev-smili/cli`.
-
-### mise
-
-[mise](https://mise.jdx.dev/) can install the binary straight from the GitHub releases:
+- `smili git clean`: remove local branches whose remote branch was deleted
+- `smili port stop 5173`: stop whatever is listening on a port
+- `smili docker clean`: choose which Docker containers, images, volumes and networks to remove
+- `smili docker install`: install Docker Engine on Debian, Ubuntu and WSL
+- `smili gh login`: sign in to the GitHub CLI and set up Git credentials
 
 ```bash
-mise use -g github:dev-smili/cli
+curl -fsSL https://dev-smili.github.io/cli/install.sh | sh
 ```
 
-To pin it for a project instead, add it to the project's `mise.toml` and run `mise install`:
+See the [documentation](https://dev-smili.github.io/cli/) for other ways to install (Windows, mise, dev containers and npm) and the full command reference.
 
-```toml
-[tools]
-"github:dev-smili/cli" = "3"
-```
+## Contributing
 
-### npm
+Contributions are welcome! For anything beyond a small fix, please open an issue first so we can agree on the approach.
 
-The npm package installs the same binary. Run it on demand with `npx`:
-
-```bash
-npx @dev-smili/cli git clean
-npx @dev-smili/cli port stop 5173
-npx @dev-smili/cli gh login
-```
-
-Or install it globally to get the `smili` command:
-
-```bash
-npm install -g @dev-smili/cli
-smili git clean
-smili port stop 5173
-```
-
-## Commands
-
-| Command                     | Description                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------- |
-| `smili git clean`           | Interactively remove local branches whose remote tracking branch was deleted.                     |
-| `smili git clean --force`   | Delete all stale branches without the interactive prompt.                                         |
-| `smili port stop <port>...` | Gracefully stop (SIGTERM) any process listening on the given TCP ports and wait for them to exit. |
-| `smili port kill <port>...` | Forcefully kill (SIGKILL) any process listening on the given TCP ports.                           |
-| `smili gh login`            | Authenticate the GitHub CLI and configure Git credential integration.                             |
-
-Ports can be listed separately or as inclusive ranges, for example `smili port stop 3000 5173 8000-8005`. `port stop` waits up to 5 seconds for each process to release its port; change this with `--timeout` (`--timeout 0` skips the wait). On Windows, console programs such as dev servers usually can't be stopped gracefully, so use `port kill` there.
-
-`smili` calls the tools it wraps, so `git clean` needs `git`, `gh login` needs the [GitHub CLI](https://cli.github.com/), and the `port` commands need `lsof` on macOS and Linux (Windows uses the built-in `netstat` and `taskkill`).
-
-## Contributions
-
-Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for the development setup, workflow, and release process.
+- **Setup**: Open the repo in its dev container, or install [mise](https://mise.jdx.dev/) and run `mise install`. Every tool is pinned in [`mise.toml`](./mise.toml).
+- **Develop**: `task smili -- <command>` runs smili from source, `task check` formats and lints, `task test` runs the tests, and `task docs:serve` previews the website at <http://localhost:8080>. `task --list` shows the rest.
+- **Code**: Each command group is a package under [`internal/commands/`](./internal/commands). Commands run external programs through `execx.Runner`, so tests can use the fake in `execx/execxtest`. Help text lives in `…Usage`, `…Short` and `…Long` constants, and the website's command reference is generated from it.
+- **Pull requests**: PRs are squash-merged, so the PR title must follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:` or `chore:`, checked by CI), and the description becomes the commit message.
+- **AI tools**: Use them freely, but you are responsible for what you submit: read, understand and test it.
+- **Releases**: Maintainers publish releases with the [Release](./.github/workflows/release.yaml) workflow, which publishes the GitHub Release, the npm packages and the website.

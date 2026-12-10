@@ -33,6 +33,9 @@ archives:
       - goos: windows
         formats:
           - zip
+    # docs/install.sh, docs/install.ps1 and the smili-cli dev container feature
+    # (github.com/dev-smili/devcontainer-features) download archives by this
+    # name, so changing it breaks them.
     name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
 
 checksum:

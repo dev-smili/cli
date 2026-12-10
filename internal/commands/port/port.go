@@ -17,6 +17,7 @@ import (
 
 	"github.com/dev-smili/cli/internal/cmdutil"
 	"github.com/dev-smili/cli/internal/execx"
+	"github.com/dev-smili/cli/internal/str"
 	"github.com/spf13/cobra"
 )
 
@@ -24,11 +25,16 @@ import (
 // of its port.
 const pollInterval = 100 * time.Millisecond
 
+const (
+	portUsage = "port"
+	portShort = "Network port utilities"
+)
+
 // NewCommand returns the `port` command group.
 func NewCommand(r execx.Runner) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "port",
-		Short: "Network port utilities",
+		Use:   portUsage,
+		Short: portShort,
 	}
 	newEnder := func(out, errOut io.Writer) ender {
 		return ender{
@@ -44,20 +50,39 @@ func NewCommand(r execx.Runner) *cobra.Command {
 	return cmd
 }
 
-const portsHelp = `Ports can be listed separately or as inclusive ranges, for example:
-  3000 5173 8000-8005`
+const (
+	stopUsage = "stop <port>..."
+	stopShort = "Gracefully stop (SIGTERM) any process listening on the given TCP ports"
+	stopLong  = `
+		Gracefully stop (SIGTERM) any process listening on the given TCP ports,
+		then wait for each to release its port. If a process is still listening
+		when the timeout passes, use ` + "`smili port kill`" + ` to force it.
+
+		On Windows, console programs such as dev servers usually can't be
+		stopped gracefully, so use ` + "`smili port kill`" + ` there.
+	` + portsHelp
+
+	killUsage = "kill <port>..."
+	killShort = "Forcefully kill (SIGKILL) any process listening on the given TCP ports"
+	killLong  = `
+		Forcefully kill (SIGKILL) any process listening on the given TCP ports.
+		The process gets no chance to clean up, so prefer ` + "`smili port stop`" + `
+		when it works.
+	` + portsHelp
+
+	portsHelp = `
+		Ports can be listed separately or as inclusive ranges, for example:
+		  3000 5173 8000-8005
+	`
+)
 
 func newStopCommand(newEnder func(out, errOut io.Writer) ender) *cobra.Command {
 	var timeout time.Duration
 	cmd := &cobra.Command{
-		Use:   "stop <port>...",
-		Short: "Gracefully stop (SIGTERM) any process listening on the given TCP ports",
-		Long: `Gracefully stop (SIGTERM) any process listening on the given TCP ports,
-then wait for each to release its port. If a process is still listening when
-the timeout passes, use ` + "`smili port kill`" + ` to force it.
-
-` + portsHelp,
-		Args: cobra.MinimumNArgs(1),
+		Use:   stopUsage,
+		Short: stopShort,
+		Long:  str.Dedent(stopLong),
+		Args:  cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			e := newEnder(cmd.OutOrStdout(), cmd.ErrOrStderr())
 			return e.end(cmd.Context(), args, false, timeout)
@@ -72,14 +97,10 @@ the timeout passes, use ` + "`smili port kill`" + ` to force it.
 
 func newKillCommand(newEnder func(out, errOut io.Writer) ender) *cobra.Command {
 	return &cobra.Command{
-		Use:   "kill <port>...",
-		Short: "Forcefully kill (SIGKILL) any process listening on the given TCP ports",
-		Long: `Forcefully kill (SIGKILL) any process listening on the given TCP ports.
-The process gets no chance to clean up, so prefer ` + "`smili port stop`" + `
-when it works.
-
-` + portsHelp,
-		Args: cobra.MinimumNArgs(1),
+		Use:   killUsage,
+		Short: killShort,
+		Long:  str.Dedent(killLong),
+		Args:  cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			e := newEnder(cmd.OutOrStdout(), cmd.ErrOrStderr())
 			return e.end(cmd.Context(), args, true, 0)

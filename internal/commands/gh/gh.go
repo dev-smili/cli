@@ -11,11 +11,19 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const (
+	ghUsage = "gh"
+	ghShort = "GitHub CLI utilities"
+
+	loginUsage = "login"
+	loginShort = "Authenticate the GitHub CLI and configure Git credential integration"
+)
+
 // NewCommand returns the `gh` command group.
 func NewCommand(r execx.Runner) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "gh",
-		Short: "GitHub CLI utilities",
+		Use:   ghUsage,
+		Short: ghShort,
 	}
 	cmd.AddCommand(newLoginCommand(r))
 	return cmd
@@ -23,8 +31,8 @@ func NewCommand(r execx.Runner) *cobra.Command {
 
 func newLoginCommand(r execx.Runner) *cobra.Command {
 	return &cobra.Command{
-		Use:   "login",
-		Short: "Authenticate the GitHub CLI and configure Git credential integration",
+		Use:   loginUsage,
+		Short: loginShort,
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return login(cmd.Context(), r, cmd.OutOrStdout())

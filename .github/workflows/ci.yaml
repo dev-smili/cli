@@ -53,6 +53,9 @@ jobs:
       - name: Run CI checks
         run: task ci
 
+      - name: Build website
+        run: task docs
+
       - name: Run tests
         run: task test
 
@@ -118,12 +121,110 @@ jobs:
           npx smili --version
           npx smili --help
 
+      - name: Collect snapshot archives for the install script tests
+        run: |
+          mkdir -p snapshot
+          cp dist/*.tar.gz dist/*.zip dist/checksums.txt snapshot/
+          jq -r .version dist/metadata.json > snapshot/VERSION
+
+      - name: Upload snapshot archives
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshot-archives
+          path: snapshot/
+          if-no-files-found: error
+          retention-days: 1
+
+  # ─────────────────────────────────────────────────────────────
+  # Run the install scripts against this branch's snapshot build
+  # (served locally) and against the published releases
+  # ─────────────────────────────────────────────────────────────
+  install-scripts:
+    name: Install Script (${{ matrix.os }})
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download snapshot archives
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: snapshot-archives
+          path: ${{ runner.temp }}/snapshot
+
+      - name: Lint install.sh
+        if: runner.os == 'Linux'
+        run: shellcheck docs/install.sh
+
+      - name: Install with install.sh
+        if: runner.os != 'Windows'
+        run: |
+          dir="${RUNNER_TEMP}/smili"
+          snapshot="${RUNNER_TEMP}/snapshot"
+          version="$(cat "${snapshot}/VERSION")"
+
+          # This branch's build, so changes to the release archives are tested.
+          python3 -m http.server 8765 --directory "${snapshot}" > /dev/null 2>&1 &
+          for _ in $(seq 20); do
+            curl -fs http://localhost:8765/VERSION > /dev/null && break
+            sleep 0.5
+          done
+          SMILI_DOWNLOAD_URL=http://localhost:8765 SMILI_INSTALL_DIR="${dir}" \
+            sh docs/install.sh "${version}"
+          grep -qF "${version}" <<< "$("${dir}/smili" --version)"
+
+          # The published releases: a pinned version, then the latest.
+          SMILI_INSTALL_DIR="${dir}" sh docs/install.sh 3.0.1
+          grep -qF '3.0.1' <<< "$("${dir}/smili" --version)"
+          SMILI_INSTALL_DIR="${dir}" sh docs/install.sh
+          "${dir}/smili" --help
+
+      - name: Install with install.ps1 (PowerShell 7)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'smili'
+          $snapshot = Join-Path $env:RUNNER_TEMP 'snapshot'
+          $version = (Get-Content (Join-Path $snapshot 'VERSION')).Trim()
+
+          # This branch's build, so changes to the release archives are tested.
+          Start-Process python -ArgumentList '-m', 'http.server', '8765', '--directory', $snapshot -WindowStyle Hidden
+          foreach ($i in 1..20) {
+            try { Invoke-WebRequest -UseBasicParsing http://localhost:8765/VERSION | Out-Null; break } catch { Start-Sleep -Milliseconds 500 }
+          }
+          $env:SMILI_DOWNLOAD_URL = 'http://localhost:8765'
+          ./docs/install.ps1 -Version $version -InstallDir $dir
+          if ((& "$dir\smili.exe" --version) -notmatch [regex]::Escape($version)) { throw 'wrong version' }
+          Remove-Item Env:SMILI_DOWNLOAD_URL
+
+          # A pinned published release.
+          ./docs/install.ps1 -Version 3.0.1 -InstallDir $dir
+          if ((& "$dir\smili.exe" --version) -notmatch '3\.0\.1') { throw 'wrong version' }
+
+      - name: Install with install.ps1 (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          # The latest published release, run the way the docs say to.
+          $dir = Join-Path $env:RUNNER_TEMP 'smili-ps5'
+          $env:SMILI_INSTALL_DIR = $dir
+          Get-Content -Raw ./docs/install.ps1 | Invoke-Expression
+          & "$dir\smili.exe" --help
+          if ($LASTEXITCODE -ne 0) { throw 'smili failed' }
+
   # ─────────────────────────────────────────────────────────────
   # Gate: All checks passed
   # ─────────────────────────────────────────────────────────────
   ci-gate:
     name: 🚧 CI Passed
-    needs: [commitlint, check, test-os, package]
+    needs: [commitlint, check, test-os, package, install-scripts]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -134,7 +235,8 @@ jobs:
             "${{ needs.commitlint.result }}" \
             "${{ needs.check.result }}" \
             "${{ needs.test-os.result }}" \
-            "${{ needs.package.result }}"; do
+            "${{ needs.package.result }}" \
+            "${{ needs.install-scripts.result }}"; do
             if ! [[ "${result}" =~ $pass_re ]]; then
               echo "::error::One or more CI jobs failed"
               exit 1
