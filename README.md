@@ -16,6 +16,21 @@ sudo mv smili /usr/local/bin/
 
 Each release includes a `checksums.txt` and [build provenance attestations](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations), which you can check with `gh attestation verify <archive> --repo dev-smili/cli`.
 
+### mise
+
+[mise](https://mise.jdx.dev/) can install the binary straight from the GitHub releases:
+
+```bash
+mise use -g github:dev-smili/cli
+```
+
+To pin it for a project instead, add it to the project's `mise.toml` and run `mise install`:
+
+```toml
+[tools]
+"github:dev-smili/cli" = "3.0.0"
+```
+
 ### npm
 
 The npm package installs the same binary. Run it on demand with `npx`:
