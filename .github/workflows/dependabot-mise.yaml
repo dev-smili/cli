@@ -1,13 +1,13 @@
 # Keeps the tools in mise.toml current (Dependabot can't update mise):
 #   • bumps every tool to its newest release (Node to its newest LTS release),
 #     respecting `minimum_release_age` from mise.toml, and refreshes mise.lock
-#   • opens or updates a single PR from the `chore/mise-bump` branch
+#   • opens or updates a single PR from the `chore/dependabot-mise` branch
 #   • dispatches CI on that branch, because PRs opened with GITHUB_TOKEN don't
 #     trigger workflows (workflow_dispatch is the exception)
 #
 # The branch is rebuilt from main on every run, so commits pushed to it by hand
 # are overwritten.
-name: Bump mise tools
+name: Dependabot Mise
 
 on:
   schedule:
@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: mise-bump
+  group: dependabot-mise
   cancel-in-progress: false
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
       pull-requests: write # open or update the PR
       actions: write # dispatch CI on the bump branch
     env:
-      BRANCH: chore/mise-bump
+      BRANCH: chore/dependabot-mise
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # avoids GitHub API rate limits in mise
     steps:
@@ -62,7 +62,7 @@ jobs:
             /^-[a-z]/ { split(substr($0, 2), a, " = "); old[a[1]] = a[2] }
             /^\+[a-z]/ { split(substr($0, 2), a, " = "); printf "- `%s`: %s → %s\n", a[1], old[a[1]], a[2] }
           ')"
-          body="$(printf 'Bumps the tools pinned in `mise.toml` and refreshes `mise.lock`:\n\n%s\n\nOpened by the [Bump mise tools](%s/%s/actions/workflows/mise-bump.yaml) workflow.' \
+          body="$(printf 'Bumps the tools pinned in `mise.toml` and refreshes `mise.lock`:\n\n%s\n\nOpened by the [Bump mise tools](%s/%s/actions/workflows/dependabot-mise.yaml) workflow.' \
             "${changes}" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}")"
           echo "${body}"
 
