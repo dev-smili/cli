@@ -19,8 +19,7 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   # ─────────────────────────────────────────────────────────────
@@ -116,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production # must match the environment set on the npm trusted publishers
     permissions:
-      contents: write
+      contents: read
       id-token: write # OIDC trusted publishing, npm provenance, and attestations
       attestations: write
     env:

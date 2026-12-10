@@ -3,8 +3,8 @@
 #     respecting `minimum_release_age` from mise.toml, and refreshes mise.lock
 #   • opens or updates a single PR from the `chore/dependabot-mise` branch,
 #     labelled `dependencies` and `mise` like Dependabot's own PRs
-#   • dispatches CI on that branch, because PRs opened with GITHUB_TOKEN don't
-#     trigger workflows (workflow_dispatch is the exception)
+#   • dispatches CI and PR checks on that branch, because PRs opened with
+#     GITHUB_TOKEN don't trigger workflows (workflow_dispatch is the exception)
 #
 # The branch is rebuilt from main on every run, so commits pushed to it by hand
 # are overwritten.
@@ -19,8 +19,7 @@ concurrency:
   group: dependabot-mise
   cancel-in-progress: false
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   bump:
@@ -29,7 +28,7 @@ jobs:
     permissions:
       contents: write # push the bump branch
       pull-requests: write # open or update the PR
-      actions: write # dispatch CI on the bump branch
+      actions: write # dispatch CI and PR checks on the bump branch
     env:
       BRANCH: chore/dependabot-mise
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -89,3 +88,4 @@ jobs:
           fi
 
           gh workflow run ci.yaml --ref "${BRANCH}"
+          gh workflow run pr.yaml --ref "${BRANCH}"
