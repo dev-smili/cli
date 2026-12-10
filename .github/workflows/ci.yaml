@@ -6,8 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Title/description edits run only the PR title check and get their own
+# concurrency group, so an edit never cancels a full CI run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}${{ github.event.action == 'edited' && '-edited' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -18,25 +20,27 @@ jobs:
     name: Commit Lint
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    permissions:
-      pull-requests: read
+    permissions: {}
     steps:
+      # PRs are squash merged with the PR title as the commit message and an
+      # empty body, so the title is the whole commit. Keep the types in sync
+      # with .github/release-drafter.yaml.
       - name: Validate PR title follows Conventional Commits
-        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          types: |
-            feat
-            fix
-            chore
-          requireScope: false
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|perf|revert|chore|build|ci|docs|refactor|style|test'
+          if [[ ! "${TITLE}" =~ ^(${types})(\([a-z0-9]+([._/-][a-z0-9]+)*\))?!?:\ [^[:space:]].*$ ]]; then
+            echo "::error::PR title must be '<type>(<scope>)!: <subject>' (scope and ! optional), type one of: ${types//|/, }."
+            exit 1
+          fi
 
   # ─────────────────────────────────────────────────────────────
   # Format and lint checks, then tests (Go + npm launcher)
   # ─────────────────────────────────────────────────────────────
   check:
     name: Lint & Test
+    if: github.event.action != 'edited'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -63,6 +67,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────
   test-os:
     name: Test (${{ matrix.os }})
+    if: github.event.action != 'edited'
     strategy:
       fail-fast: false
       matrix:
@@ -87,6 +92,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────
   package:
     name: Build & Smoke Test Packages
+    if: github.event.action != 'edited'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -117,8 +123,8 @@ jobs:
           npm install --no-audit --no-fund \
             "${packs}"/dev-smili-cli-linux-x64-0.0.0-dev.tgz \
             "${packs}"/dev-smili-cli-0.0.0-dev.tgz
-          npx smili --version
-          npx smili --help
+          npx --no-install smili --version
+          npx --no-install smili --help
 
       - name: Collect snapshot archives for the install script tests
         run: |
@@ -140,6 +146,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────
   install-scripts:
     name: Install Script (${{ matrix.os }})
+    if: github.event.action != 'edited'
     needs: package
     strategy:
       fail-fast: false
@@ -226,6 +233,8 @@ jobs:
     needs: [commitlint, check, test-os, package, install-scripts]
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
     steps:
       - name: Verify all checks passed
         run: |
@@ -242,3 +251,35 @@ jobs:
             fi
           done
           echo "All checks passed (or were skipped)"
+
+      # An edit run skips the build and test jobs, but its gate is the newest
+      # "CI Passed" for this commit, which is what the main ruleset reads. So
+      # it must not pass on its own: it takes the result of the newest full run
+      # (one whose Lint & Test job was not skipped) for the same commit.
+      - name: Carry over the full run's result
+        if: github.event.action == 'edited'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          GATE: 🚧 CI Passed # this job's name
+        run: |
+          for _ in $(seq 1 60); do
+            result=""
+            while read -r id status; do
+              [[ "${id}" == "${GITHUB_RUN_ID}" ]] && continue
+              jobs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/jobs?per_page=100")"
+              lint="$(jq -r '.jobs[] | select(.name == "Lint & Test") | .conclusion // "pending"' <<< "${jobs}")"
+              [[ "${lint}" == "skipped" ]] && continue
+              result="$(jq -r --arg n "${GATE}" '.jobs[] | select(.name == $n) | .conclusion // "pending"' <<< "${jobs}")"
+              [[ -z "${result}" ]] && result="$([[ "${status}" == "completed" ]] && echo missing || echo pending)"
+              break
+            done < <(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yaml/runs?head_sha=${SHA}&per_page=100" \
+              --jq '.workflow_runs | sort_by(.created_at) | reverse | .[] | "\(.id) \(.status)"')
+            case "${result}" in
+              success) echo "Full CI run for ${SHA} passed."; exit 0 ;;
+              ""|pending) echo "Waiting for the full CI run for ${SHA}..."; sleep 30 ;;
+              *) echo "::error::The full CI run for ${SHA} did not pass (${result})."; exit 1 ;;
+            esac
+          done
+          echo "::error::Timed out waiting for the full CI run for ${SHA}."
+          exit 1
