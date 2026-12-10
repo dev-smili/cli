@@ -115,7 +115,11 @@ func (c cleaner) clean(ctx context.Context, force bool) error {
 	}
 
 	deleted := c.deleteBranches(ctx, selected)
-	_, _ = fmt.Fprintf(c.out, "Deleted %d branch(es).\n", deleted)
+	noun := "branches"
+	if deleted == 1 {
+		noun = "branch"
+	}
+	_, _ = fmt.Fprintf(c.out, "Deleted %d %s.\n", deleted, noun)
 	if deleted < len(selected) {
 		return cmdutil.ErrReported
 	}

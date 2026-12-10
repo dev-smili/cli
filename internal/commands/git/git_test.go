@@ -117,7 +117,7 @@ func TestClean(t *testing.T) {
 		if got := deletes(r); !slices.Equal(got, want) {
 			t.Errorf("deleted %q, want %q", got, want)
 		}
-		if !strings.Contains(out.String(), "Deleted 2 branch(es).") {
+		if !strings.Contains(out.String(), "Deleted 2 branches.") {
 			t.Errorf("output = %q", out.String())
 		}
 	})
@@ -173,7 +173,7 @@ func TestClean(t *testing.T) {
 		if !strings.Contains(errOut.String(), "Failed to delete branch 'feature-a'.") {
 			t.Errorf("stderr = %q", errOut.String())
 		}
-		if !strings.Contains(out.String(), "Deleted 1 branch(es).") {
+		if !strings.Contains(out.String(), "Deleted 1 branch.") {
 			t.Errorf("output = %q", out.String())
 		}
 	})
