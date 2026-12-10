@@ -28,26 +28,22 @@ categories:
       conventional:
         types:
           - 'fix'
+          - 'perf'
           - 'revert'
 
   - title: '🔧 Maintenance'
     semver-increment: 'patch'
     exclusive: true
     when:
-      - conventional:
-          scopes:
-            - 'deps'
-            - 'deps-dev'
-      - conventional:
-          types:
-            - 'chore'
-            - 'build'
-            - 'ci'
-            - 'docs'
-            - 'refactor'
-            - 'perf'
-            - 'style'
-            - 'test'
+      conventional:
+        types:
+          - 'chore'
+          - 'build'
+          - 'ci'
+          - 'docs'
+          - 'refactor'
+          - 'style'
+          - 'test'
 
   # Fallback when no category above matches a PR.
   - type: 'version-resolver'
